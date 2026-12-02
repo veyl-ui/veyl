@@ -15,6 +15,7 @@ import { FeaturesSectionDemo } from "./features-section-demo";
 import { TeamSectionDemo } from "./team-section-demo";
 import { LogoCloudDemo } from "./logo-cloud-demo";
 import { LoginPageDemo } from "./login-page-demo";
+import SignUpPageDemo from "./sign-up-page-demo";
 
 /** One live demo per component slug. A new component needs an entry here. */
 export const demos: Record<string, ReactNode> = {
@@ -34,4 +35,5 @@ export const demos: Record<string, ReactNode> = {
   "team-section": <TeamSectionDemo />,
   "logo-cloud": <LogoCloudDemo />,
   "login-page": <LoginPageDemo />,
+  "sign-up-page": <SignUpPageDemo />,
 };
