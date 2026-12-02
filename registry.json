@@ -593,6 +593,51 @@
           "target": "@components/veyl/login-page/index.ts"
         }
       ]
+    },
+    {
+      "name": "sign-up-page",
+      "type": "registry:block",
+      "title": "Sign-Up Page",
+      "description": "A three-step sign-up with light and dark themes, four accents and a live code panel that edits the page's own props. Soft optional sounds.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "src/registry/veyl/sign-up-page/sign-up-page.tsx",
+          "type": "registry:component",
+          "target": "@components/veyl/sign-up-page/sign-up-page.tsx"
+        },
+        {
+          "path": "src/registry/veyl/sign-up-page/code-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/veyl/sign-up-page/code-panel.tsx"
+        },
+        {
+          "path": "src/registry/veyl/sign-up-page/sign-up-sounds.ts",
+          "type": "registry:component",
+          "target": "@components/veyl/sign-up-page/sign-up-sounds.ts"
+        },
+        {
+          "path": "src/registry/veyl/sign-up-page/sign-up-page.css",
+          "type": "registry:component",
+          "target": "@components/veyl/sign-up-page/sign-up-page.css"
+        },
+        {
+          "path": "src/registry/veyl/sign-up-page/code-panel.css",
+          "type": "registry:component",
+          "target": "@components/veyl/sign-up-page/code-panel.css"
+        },
+        {
+          "path": "src/registry/veyl/sign-up-page/index.ts",
+          "type": "registry:component",
+          "target": "@components/veyl/sign-up-page/index.ts"
+        }
+      ]
     }
   ]
 }

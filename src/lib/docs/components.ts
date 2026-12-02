@@ -1316,6 +1316,125 @@ export default function Page() {
       "On screens narrower than 900px only the form is shown.",
     ],
   },
+  /* ------------------------------------------------------------------ */
+  {
+    slug: "sign-up-page",
+    title: "Sign-Up Page",
+    description:
+      "A calm three-step sign-up: account, about you, plan. Light and dark, four accents, three corner radii, soft optional sounds. Beside it, an optional code panel looks like a real editor and changes the page's own props live when you click a value.",
+    kind: "Block",
+    previewHeight: 800,
+    centered: false,
+    files: [
+      "sign-up-page.tsx",
+      "code-panel.tsx",
+      "sign-up-sounds.ts",
+      "sign-up-page.css",
+      "code-panel.css",
+      "index.ts",
+    ],
+    dependencies: ["clsx", "tailwind-merge"],
+    setup: [],
+    usage: `import { SignUpPage } from "@/components/veyl/sign-up-page";
+
+export default function Page() {
+  return (
+    <div className="h-svh">
+      <SignUpPage
+        brand="Acme"
+        accent="indigo"
+        radius="soft"
+        providers={["google", "github"]}
+        onProvider={(provider) => {
+          // return a name and email to fill them in for the visitor
+        }}
+        onSubmit={async (values) => {
+          const res = await fetch("/api/sign-up", {
+            method: "POST",
+            body: JSON.stringify(values),
+          });
+          return res.ok; // false shows an error under the form
+        }}
+        onFinish={() => (window.location.href = "/dashboard")}
+      />
+    </div>
+  );
+}
+
+// Add the live code panel beside the form (optional, it is a docs showcase):
+// <SignUpPage aside={<CodePanel config={...} onConfigChange={...} values={...} focused={...} events={...} />} />
+// See the demo for the full wiring.`,
+    props: [
+      {
+        title: "SignUpPage",
+        rows: [
+          { name: "brand", type: "string", default: '"AI Labs"', description: "Your product name, shown under the logo square above the steps." },
+          { name: "logo", type: "ReactNode | null", default: "a small face", description: "The mark inside the square. Pass null to hide the square." },
+          { name: "theme", type: '"light" | "dark"', description: "Force a look. Leave it out to follow a .dark class on a parent." },
+          { name: "accent", type: '"ink" | "indigo" | "forest" | "ember"', default: '"ink"', description: "The colour of buttons, focus rings and chosen items." },
+          { name: "radius", type: '"sharp" | "soft" | "round"', default: '"soft"', description: "How round the corners are." },
+          { name: "roles", type: "string[]", default: "Designer, Developer, Founder, Marketer, Other", description: "The choices for 'What best describes you?'." },
+          { name: "sizes", type: "string[]", default: "Just me, 2–10, 11–50, 50+", description: "The choices for 'How big is your team?'. Four fit best." },
+          { name: "plans", type: "SignUpPlan[]", default: "Starter, Pro, Team", description: "The plans on the last step. Three fit best." },
+          { name: "defaultPlan", type: "string", description: "The plan id that is already chosen on the last step. Defaults to the plan marked popular. Pass an empty string to choose none." },
+          { name: "providers", type: '("google" | "github")[]', default: '["google", "github"]', description: "The buttons under 'or continue with'. Pass [] to hide them." },
+          { name: "onProvider", type: "(provider) => { name?, email? } | void", description: "Called when a provider button is pressed. Return a name and email to fill them in." },
+          { name: "onSubmit", type: "(values) => boolean | void | Promise<boolean | void>", description: "Called when the last step is sent. Return false, or throw, if the account could not be made. Return true or nothing if it was." },
+          { name: "submitLabel", type: "string", default: '"Create account"', description: "Text of the main button on the last step." },
+          { name: "errorMessage", type: "string", default: '"Something went wrong. Please try again."', description: "Shown when onSubmit says the account could not be made." },
+          { name: "onFinish", type: "(values) => void", description: "Called by the 'Go to dashboard' button on the final screen." },
+          { name: "onThemeToggle", type: "() => void", description: "Shows a light/dark button in the top right and calls this when pressed. You change the theme prop in response." },
+          { name: "onValuesChange", type: "(values) => void", description: "Called every time a value changes." },
+          { name: "onFocusField", type: "(field | null) => void", description: "Called with the field the visitor is in, and null when they leave it." },
+          { name: "onEvent", type: "({ label, value? }) => void", description: "Called when something happens: a field becomes valid, a step changes, a choice is made, the form is sent. Good for analytics." },
+          { name: "signInHref / termsHref / privacyHref", type: "string", default: '"#"', description: "Where the links go." },
+          { name: "sound", type: "boolean", default: "false", description: "Plays soft sounds while true. Browsers only allow sound after a click, so it starts quietly once the visitor interacts." },
+          { name: "aside", type: "ReactNode", description: "Anything to show beside the form, such as CodePanel. It is hidden on narrow screens." },
+          { name: "className", type: "string", description: "Extra classes for the page." },
+        ],
+      },
+      {
+        title: "SignUpPlan",
+        rows: [
+          { name: "id", type: "string", description: "A short unique name, such as pro. It is saved in values.plan." },
+          { name: "name", type: "string", description: "Shown on the plan card." },
+          { name: "price, period", type: "string", description: "For example $12 and /mo. Use Free as the price for a free plan." },
+          { name: "description", type: "string", description: "The line under the plan name." },
+          { name: "popular", type: "boolean", description: "Adds a Popular tag and makes it the plan that starts chosen." },
+        ],
+      },
+      {
+        title: "CodePanel",
+        rows: [
+          { name: "config", type: "{ theme, accent, radius, providers, sound }", description: "The current settings. The panel shows them as clickable values in a code sample." },
+          { name: "onConfigChange", type: "(next) => void", description: "Called when a value is clicked or a palette command runs. Store it and pass the same values to SignUpPage." },
+          { name: "values", type: "SignUpValues", description: "The live form values, shown in the VALUES tab. Feed it from onValuesChange." },
+          { name: "focused", type: "SignUpField | null", description: "The field the visitor is in, highlighted in the VALUES tab. Feed it from onFocusField." },
+          { name: "events", type: "SignUpLogEvent[]", description: "The newest event first, shown in the EVENTS tab. Build it from onEvent." },
+          { name: "brand, projectName, installCommand", type: "string", description: "The brand written in the sample code, the project name in the title bar, and the command typed in the terminal." },
+          { name: "className", type: "string", description: "Extra classes for the panel." },
+        ],
+      },
+    ],
+    requirements: [
+      { need: "Packages", detail: "clsx and tailwind-merge. There is no animation library, and the sound is made live with the Web Audio API, so there are no audio files." },
+      { need: "Helper", detail: "cn() at @/lib/utils. See the installation page." },
+      { need: "Height", detail: "The page fills its parent, so give the parent a height, such as h-svh. It is never shorter than 680px." },
+      { need: "Styles", detail: "sign-up-page.css and code-panel.css are imported by the components. Every class starts with su- or cp-, and the colours are --su-* and --cp-* variables." },
+      { need: "Fonts", detail: "Inter and JetBrains Mono, loaded by an @import at the top of sign-up-page.css. Remove that line if your app already loads them." },
+      { need: "Browsers", detail: "CSS container queries: Chrome 105+, Safari 16+, Firefox 110+." },
+    ],
+    notes: [
+      "onSubmit, onFinish and onProvider are functions, so use SignUpPage from a client component. In the Next.js App Router, put it in a file that starts with \"use client\", or in a small wrapper.",
+      "CodePanel is a showcase for your docs or landing page. You do not have to ship it: leave out the aside prop and you get just the form.",
+      "The panel must sit inside SignUpPage, through the aside prop, because it uses the page's font and accent variables.",
+      "The panel hides below about 920px width, and its file explorer below about 1280px. The form always stays.",
+      "Keyboard shortcuts inside the panel (Ctrl or Cmd with P, S, B, a backtick and W) only work while the pointer or focus is inside it, so they never fight with your browser.",
+      "The Back to 01 Account button on the final screen empties the form and starts over.",
+      "Sounds are off by default. Pass sound to turn them on, or let the visitor turn them on from the panel.",
+      "With reduced motion on, the animations are switched off and everything still works.",
+    ],
+  },
 ];
 
 export function getDoc(slug: string) {
