@@ -1435,6 +1435,109 @@ export default function Page() {
       "With reduced motion on, the animations are switched off and everything still works.",
     ],
   },
+  /* ------------------------------------------------------------------ */
+  {
+    slug: "contact-page",
+    title: "Contact Us Page",
+    description:
+      "A contact page with a dotted world map behind it. Glowing curved lines travel between office pins, and hovering a pin shows its address. The form checks its fields, has keyboard friendly dropdowns, and ends on a Message sent screen. Light and dark.",
+    kind: "Block",
+    previewHeight: 1120,
+    centered: false,
+    files: [
+      "contact-page.tsx",
+      "world-map.tsx",
+      "world-map-data.ts",
+      "contact-page.css",
+      "world-map.css",
+      "index.ts",
+    ],
+    dependencies: ["clsx", "tailwind-merge"],
+    setup: [],
+    usage: `import { ContactPage } from "@/components/veyl/contact-page";
+
+export default function Page() {
+  return (
+    <ContactPage
+      brand="Acme"
+      inquiryTypes={["Sales", "Support", "Careers", "Press"]}
+      onSubmit={async (values) => {
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          body: JSON.stringify(values),
+        });
+        return res.ok; // false shows an error above the button
+      }}
+    />
+  );
+}
+
+// Use your own offices on the map. Keep the array outside the component (or in useMemo):
+// const offices = [{ name: "Berlin, Germany", address: ["Friedrichstrasse 68", "10117 Berlin"], lat: 52.52, lon: 13.4 }];
+// <ContactPage offices={offices} />`,
+    props: [
+      {
+        title: "ContactPage",
+        rows: [
+          { name: "title", type: "string", default: '"Contact Us"', description: "The big heading." },
+          { name: "description", type: "ReactNode", description: "The paragraph on the left, next to the form." },
+          { name: "formTitle", type: "string", default: '"Send Us an Email"', description: "The heading inside the card." },
+          { name: "formDescription", type: "string", description: "The line under the card heading." },
+          { name: "brand", type: "string", default: '"AI Labs"', description: "Your company name, used in the consent sentence." },
+          { name: "consent", type: "ReactNode", description: "Replaces the whole consent sentence next to the checkbox." },
+          { name: "termsHref / privacyHref", type: "string", default: '"#"', description: "Where the links in the consent sentence go." },
+          { name: "inquiryTypes", type: "string[]", default: "Career opportunities, Investor inquiries, Supplier partnerships, General question, Something else", description: "The choices in the Inquiry Type list." },
+          { name: "countries", type: "{ code, label }[]", default: "12 countries", description: "The choices in the country code list. Each code should be unique." },
+          { name: "defaultCountry", type: "string", default: '"+1"', description: "The code that is chosen at first." },
+          { name: "offices", type: "MapOffice[]", default: "28 sample offices", description: "The pins on the map. Each one is { name, address?, lat, lon }. Keep the array stable, as a constant or in useMemo." },
+          { name: "map", type: "boolean", default: "true", description: "Shows the dotted world map behind the page." },
+          { name: "connections", type: "boolean", default: "true", description: "Draws the glowing curved lines that travel between pins." },
+          { name: "theme", type: '"light" | "dark"', description: "Force a look. Leave it out to follow a .dark class on a parent." },
+          { name: "onSubmit", type: "(values: ContactValues) => boolean | void | Promise<boolean | void>", description: "Called when the form passes its checks. Return false, or throw, if sending failed. Return true or nothing if it worked." },
+          { name: "submitLabel", type: "string", default: '"Submit"', description: "Text of the main button." },
+          { name: "successTitle", type: "string", default: '"Message sent"', description: "The heading on the sent screen." },
+          { name: "successMessage", type: "ReactNode", description: "Replaces the Thanks, name line on the sent screen." },
+          { name: "errorMessage", type: "string", default: '"Something went wrong. Please try again."', description: "Shown above the button when onSubmit says sending failed." },
+          { name: "className", type: "string", description: "Extra classes for the page." },
+        ],
+      },
+      {
+        title: "ContactValues",
+        rows: [
+          { name: "name, email, company, message", type: "string", description: "What the visitor typed, with spaces trimmed from the ends." },
+          { name: "phone", type: "string", description: "The number as typed, without the country code." },
+          { name: "countryCode", type: "string", description: "The chosen code, for example +44." },
+          { name: "inquiry", type: "string", description: "The chosen inquiry type." },
+        ],
+      },
+      {
+        title: "WorldMap",
+        rows: [
+          { name: "offices", type: "MapOffice[]", description: "The pins. Each one is { name, address?, lat, lon }." },
+          { name: "connections", type: "boolean", default: "true", description: "Draws the travelling curved lines." },
+          { name: "className", type: "string", description: "Extra classes. The map fills its parent, so the parent needs position: relative." },
+        ],
+      },
+    ],
+    requirements: [
+      { need: "Packages", detail: "clsx and tailwind-merge. There is no map or animation library: the map is drawn on a canvas from a small data file." },
+      { need: "Helper", detail: "cn() at @/lib/utils. See the installation page." },
+      { need: "Height", detail: "The page grows with its content. Put it in any parent, or give the parent a height such as min-h-svh to fill the screen." },
+      { need: "Styles", detail: "contact-page.css and world-map.css are imported by the components. Every class starts with ct- or wm-, and the colours are --ct-* and --wm-* variables. Map colours must be written as #hex or rgb()." },
+      { need: "Fonts", detail: "Inter, loaded by an @import at the top of contact-page.css. Remove that line if your app already loads it." },
+      { need: "Browsers", detail: "CSS container queries: Chrome 105+, Safari 16+, Firefox 110+." },
+    ],
+    notes: [
+      "onSubmit is a function, so use ContactPage from a client component. In the Next.js App Router, put it in a file that starts with \"use client\", or in a small wrapper.",
+      "The 28 offices and their addresses are samples. Replace them with yours through the offices prop.",
+      "The map is real land data drawn as dots (world-map-data.ts), so it needs no image or network request.",
+      "The pins that sit behind the form show through the card but cannot be hovered. Pins on the open map can be hovered, tabbed to and tapped.",
+      "The lines pick random pairs of pins, always curve, and pause when the map is off screen or the tab is hidden.",
+      "The form checks name, email, phone, inquiry type and the consent box. The first field with a problem gets focus, and the others shake and show a red message.",
+      "The two dropdowns work with the keyboard: arrows, Enter or Space, Escape, and typing a letter to jump.",
+      "With reduced motion on, the map is still with a few full curves, and the animations are switched off.",
+    ],
+  },
 ];
 
 export function getDoc(slug: string) {
