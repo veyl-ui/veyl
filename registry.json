@@ -638,6 +638,51 @@
           "target": "@components/veyl/sign-up-page/index.ts"
         }
       ]
+    },
+    {
+      "name": "contact-page",
+      "type": "registry:block",
+      "title": "Contact Us Page",
+      "description": "A contact page with a dotted world map behind it, glowing curved lines between office pins, and a form with checks, keyboard dropdowns and a Message sent screen. Light and dark.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "src/registry/veyl/contact-page/contact-page.tsx",
+          "type": "registry:component",
+          "target": "@components/veyl/contact-page/contact-page.tsx"
+        },
+        {
+          "path": "src/registry/veyl/contact-page/world-map.tsx",
+          "type": "registry:component",
+          "target": "@components/veyl/contact-page/world-map.tsx"
+        },
+        {
+          "path": "src/registry/veyl/contact-page/world-map-data.ts",
+          "type": "registry:component",
+          "target": "@components/veyl/contact-page/world-map-data.ts"
+        },
+        {
+          "path": "src/registry/veyl/contact-page/contact-page.css",
+          "type": "registry:component",
+          "target": "@components/veyl/contact-page/contact-page.css"
+        },
+        {
+          "path": "src/registry/veyl/contact-page/world-map.css",
+          "type": "registry:component",
+          "target": "@components/veyl/contact-page/world-map.css"
+        },
+        {
+          "path": "src/registry/veyl/contact-page/index.ts",
+          "type": "registry:component",
+          "target": "@components/veyl/contact-page/index.ts"
+        }
+      ]
     }
   ]
 }

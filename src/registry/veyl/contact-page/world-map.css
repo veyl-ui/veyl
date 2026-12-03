@@ -1,0 +1,137 @@
+/* ============ world map ============
+   Colours are read by the canvas, so write them as #hex or rgb()/rgba(). */
+.wm {
+    --wm-dot: rgba(0, 0, 0, .14);
+    --wm-pin: #3563e9;
+    --wm-tip: #101828;
+    --wm-tip-fg: #fff;
+    --wm-tip-line: transparent;
+    --wm-ease: cubic-bezier(.2, .7, .2, 1);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none
+}
+
+:is(.dark) .wm,
+[data-theme=dark] .wm {
+    --wm-dot: rgba(255, 255, 255, .17);
+    --wm-pin: #4a74f0;
+    --wm-tip: #1c1c1e;
+    --wm-tip-line: rgba(255, 255, 255, .1)
+}
+
+[data-theme=light] .wm {
+    --wm-dot: rgba(0, 0, 0, .14);
+    --wm-pin: #3563e9;
+    --wm-tip: #101828;
+    --wm-tip-line: transparent
+}
+
+.wm-box {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%)
+}
+
+.wm-box canvas {
+    display: block
+}
+
+.wm-arcs {
+    position: absolute;
+    left: 0;
+    top: 0
+}
+
+.wm-pin {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    display: grid;
+    place-items: center
+}
+
+.wm-pin i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--wm-pin);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wm-pin) 50%, transparent);
+    transition: transform .3s var(--wm-ease);
+    animation: wm-ping 2.8s infinite
+}
+
+.wm-pin:hover i,
+.wm-pin:focus-visible i,
+.wm-pin[data-on=true] i {
+    transform: scale(1.35)
+}
+
+.wm-pin:focus-visible {
+    outline: 2px solid var(--wm-pin);
+    outline-offset: 1px
+}
+
+@keyframes wm-ping {
+    0% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--wm-pin) 45%, transparent)
+    }
+
+    70%,
+    100% {
+        box-shadow: 0 0 0 12px transparent
+    }
+}
+
+.wm-tip {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    min-width: 160px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    background: var(--wm-tip);
+    color: var(--wm-tip-fg);
+    border: 1px solid var(--wm-tip-line);
+    text-align: center;
+    font: 400 12.5px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .28);
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 10px)) scale(.96);
+    transform-origin: 50% 100%;
+    transition: opacity .18s, transform .25s var(--wm-ease)
+}
+
+.wm-tip[data-on=true] {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 20px)) scale(1)
+}
+
+.wm-tip b {
+    display: block;
+    margin-bottom: 2px;
+    font-weight: 600
+}
+
+.wm-tip span {
+    display: block
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .wm-pin i {
+        animation: none
+    }
+
+    .wm-tip,
+    .wm-pin i {
+        transition-duration: .01ms
+    }
+}
