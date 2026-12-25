@@ -1538,6 +1538,115 @@ export default function Page() {
       "With reduced motion on, the map is still with a few full curves, and the animations are switched off.",
     ],
   },
+  /* ------------------------------------------------------------------ */
+  {
+    slug: "stats-section",
+    title: "Stats Section",
+    description:
+      "A two-column stats section. Numbers roll up like an odometer, the heading rises word by word, and a swipeable testimonial card sits beside them with autoplay. It has a built-in skeleton loading state. Light and dark.",
+    kind: "Block",
+    previewHeight: 1400,
+    centered: false,
+    files: [
+      "stats-section.tsx",
+      "stats-section-data.tsx",
+      "stats-section.css",
+      "index.ts",
+    ],
+    dependencies: ["clsx", "tailwind-merge"],
+    setup: [],
+    usage: `import { StatsSection } from "@/components/veyl/stats-section";
+
+export default function Page() {
+  return (
+    <StatsSection
+      loading={isLoading}
+      autoplay={6000}
+      stats={[
+        {
+          value: 72,
+          suffix: "%",
+          label: "Faster reports",
+          description: "Most finance teams export clean reports and track data",
+          emphasis: "automatically across multiple accounts daily",
+        },
+      ]}
+      testimonials={[
+        {
+          quote: "Closing the books went from nine days to three.",
+          name: "Daniel Okafor",
+          company: "Northwind",
+          source: "Northwind Finance",
+        },
+      ]}
+    />
+  );
+}
+
+// Use your own icons: <StatsSection stats={[{ ...stat, icon: <YourIcon /> }]} />`,
+    props: [
+      {
+        title: "StatsSection",
+        rows: [
+          { name: "badge", type: "string", default: '"Built for financial precision"', description: "The text in the small pill above the heading." },
+          { name: "badgeIcon", type: "ReactNode", description: "Replaces the pie icon in the pill." },
+          { name: "title", type: "string", default: '"Financial clarity tools are a shared mission today, not just for finance leads"', description: "The heading. Each word rises into view on its own." },
+          { name: "lead", type: "string", description: "The grey first line under the heading." },
+          { name: "leadEmphasis", type: "string", description: "The darker second line under the heading." },
+          { name: "cta", type: "{ label: string; href: string } | null", default: '{ label: "See it in action now", href: "#" }', description: "The blue link under the lead. Pass null to hide it." },
+          { name: "stats", type: "StatItem[]", default: "3 sample stats", description: "The numbers on the right. Any count works." },
+          { name: "testimonials", type: "Testimonial[]", default: "10 sample quotes", description: "The cards in the carousel. With one quote, the arrows and autoplay do nothing." },
+          { name: "defaultIndex", type: "number", default: "0", description: "Which testimonial shows first." },
+          { name: "autoplay", type: "number | false", default: "7000", description: "Milliseconds each testimonial stays. false turns autoplay off." },
+          { name: "loading", type: "boolean", default: "false", description: "Shows the skeleton. When it turns false, the content fades in and the numbers roll up." },
+          { name: "theme", type: '"light" | "dark"', description: "Force a look. Leave it out to follow a .dark class on a parent." },
+          { name: "className", type: "string", description: "Extra classes for the section." },
+        ],
+      },
+      {
+        title: "StatItem",
+        rows: [
+          { name: "value", type: "number", description: "A whole number that rolls up, for example 72." },
+          { name: "suffix", type: "string", description: "Shown after the number, for example %." },
+          { name: "label", type: "string", description: "The line under the number." },
+          { name: "icon", type: "ReactNode", description: "A small icon next to the label, about 16px." },
+          { name: "description", type: "string", description: "The grey first line of the text." },
+          { name: "emphasis", type: "string", description: "The darker second line of the text." },
+        ],
+      },
+      {
+        title: "Testimonial",
+        rows: [
+          { name: "quote", type: "string", description: "The quote. About three lines fits the card." },
+          { name: "name", type: "string", description: "The person's name." },
+          { name: "company", type: "string", description: "Shown on the card, next to the logo." },
+          { name: "source", type: "string", description: "Shown after the counter. Falls back to company." },
+          { name: "logo", type: "ReactNode", description: "A small logo in front of the company name." },
+          { name: "avatar", type: "string", description: "An image URL. Without it, initials on a gradient are shown." },
+          { name: "color", type: "string", default: '"#5f70ee"', description: "The gradient colour behind the initials." },
+        ],
+      },
+    ],
+    requirements: [
+      { need: "Packages", detail: "clsx and tailwind-merge. There is no animation library: everything is CSS." },
+      { need: "Helper", detail: "cn() at @/lib/utils. See the installation page." },
+      { need: "Background", detail: "The section is transparent, so it takes the colour of the page behind it. In dark mode, that page needs a dark background." },
+      { need: "Styles", detail: "stats-section.css is imported by the component. Every class starts with st-, and the colours are --st-* variables." },
+      { need: "Fonts", detail: "None. The section uses the font of the page around it." },
+      { need: "Browsers", detail: "CSS container queries and :has(): Chrome 105+, Safari 16+, Firefox 121+." },
+    ],
+    notes: [
+      "The component uses state and effects, so in the Next.js App Router, use it from a file that starts with \"use client\", or from a small wrapper.",
+      "For loading, set loading while your data is fetching. When it turns false, the content fades in and the numbers roll up. Nothing moves or jumps, because the grey bars take exactly the space of the text.",
+      "The entrance plays once, when the section scrolls into view.",
+      "The numbers must be whole. Put the percent sign or any other symbol in suffix.",
+      "The testimonial card can be dragged or swiped, and the arrow keys work when it has focus. Autoplay pauses while the pointer is over the card or the arrows, or while the card has focus.",
+      "The icons are small inline SVGs. Replace them through the icon field with any icon library you like. Check the licence first if you use a paid icon set in something you publish.",
+      "The three stats and ten quotes are samples. Replace them with yours through the stats and testimonials props.",
+      "The preview frame is 1400px tall because the docs frame is narrow, so the two columns stack. On a full-width page the section is about 740px tall.",
+      "With reduced motion on, the animations and the shimmer are switched off and everything appears at once.",
+    ],
+  },
 ];
 
 export function getDoc(slug: string) {

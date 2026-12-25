@@ -683,6 +683,41 @@
           "target": "@components/veyl/contact-page/index.ts"
         }
       ]
+    },
+    {
+      "name": "stats-section",
+      "type": "registry:block",
+      "title": "Stats Section",
+      "description": "Two-column stats section with a skeleton loading state, rolling odometer numbers, a swipeable testimonial carousel with autoplay, and light and dark themes.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "src/registry/veyl/stats-section/stats-section.tsx",
+          "type": "registry:component",
+          "target": "@components/veyl/stats-section/stats-section.tsx"
+        },
+        {
+          "path": "src/registry/veyl/stats-section/stats-section-data.tsx",
+          "type": "registry:component",
+          "target": "@components/veyl/stats-section/stats-section-data.tsx"
+        },
+        {
+          "path": "src/registry/veyl/stats-section/stats-section.css",
+          "type": "registry:component",
+          "target": "@components/veyl/stats-section/stats-section.css"
+        },
+        {
+          "path": "src/registry/veyl/stats-section/index.ts",
+          "type": "registry:component",
+          "target": "@components/veyl/stats-section/index.ts"
+        }
+      ]
     }
   ]
 }
