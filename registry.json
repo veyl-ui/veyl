@@ -718,6 +718,46 @@
           "target": "@components/veyl/stats-section/index.ts"
         }
       ]
+    },
+    {
+      "name": "collapsible-sidebar",
+      "type": "registry:block",
+      "title": "Collapsible Sidebar",
+      "description": "A sidebar that collapses to an icon rail, with curved sub-menu lines, a glow that runs down the line, soft hover and click sounds, search, a user menu and a mobile drawer.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "src/registry/veyl/collapsible-sidebar/collapsible-sidebar.tsx",
+          "type": "registry:component",
+          "target": "@components/veyl/collapsible-sidebar/collapsible-sidebar.tsx"
+        },
+        {
+          "path": "src/registry/veyl/collapsible-sidebar/sidebar-data.tsx",
+          "type": "registry:component",
+          "target": "@components/veyl/collapsible-sidebar/sidebar-data.tsx"
+        },
+        {
+          "path": "src/registry/veyl/collapsible-sidebar/sidebar-sounds.ts",
+          "type": "registry:component",
+          "target": "@components/veyl/collapsible-sidebar/sidebar-sounds.ts"
+        },
+        {
+          "path": "src/registry/veyl/collapsible-sidebar/collapsible-sidebar.css",
+          "type": "registry:component",
+          "target": "@components/veyl/collapsible-sidebar/collapsible-sidebar.css"
+        },
+        {
+          "path": "src/registry/veyl/collapsible-sidebar/index.ts",
+          "type": "registry:component",
+          "target": "@components/veyl/collapsible-sidebar/index.ts"
+        }
+      ]
     }
   ]
 }

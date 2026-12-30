@@ -1,0 +1,204 @@
+/* Veyl · Collapsible sidebar
+   Light tokens live on .cs-root. Dark follows a `.dark` class on any ancestor,
+   or force a theme with data-theme="light" | "dark". */
+
+.cs-root {
+  --cs-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --cs-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --cs-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --cs-bg: #fff;
+  --cs-sb: #fbfbfc;
+  --cs-fg: #0f1014;
+  --cs-strong: #2b2e36;
+  --cs-mute: #6b6f7b;
+  --cs-soft: #9ea2ad;
+  --cs-line: #e8e9ed;
+  --cs-hov: rgba(15, 16, 20, 0.045);
+  --cs-act: #fff;
+  --cs-act-bd: #e3e5ea;
+  --cs-act-sh: 0 1px 2px rgba(15, 16, 20, 0.06), 0 0 0 1px #e3e5ea;
+  --cs-acc: #5f70ee;
+  --cs-acc-soft: rgba(95, 112, 238, 0.12);
+  --cs-tt: #14151a;
+  --cs-tt-fg: #f4f4f6;
+  --cs-pop: #fff;
+  --cs-pop-sh: 0 12px 32px rgba(15, 16, 20, 0.14), 0 0 0 1px #e6e7eb;
+  --cs-tree: #d3d6de;
+  --cs-glow: #8d80ff;
+
+  --cs-w: 264px;
+  position: relative;
+  z-index: 30;
+  flex: none;
+  width: var(--cs-w);
+  height: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--cs-fg);
+  -webkit-font-smoothing: antialiased;
+  transition: width 0.4s var(--cs-out);
+}
+.cs-root[data-collapsed="true"] { --cs-w: 68px; }
+
+.cs-root[data-theme="dark"],
+:is(.dark) .cs-root:not([data-theme="light"]) {
+  --cs-bg: #0b0b0e;
+  --cs-sb: #0f1013;
+  --cs-fg: #f4f4f6;
+  --cs-strong: #d4d6dd;
+  --cs-mute: #8d909b;
+  --cs-soft: #6a6e79;
+  --cs-line: #1f2025;
+  --cs-hov: rgba(255, 255, 255, 0.05);
+  --cs-act: #1a1b21;
+  --cs-act-bd: #2a2b33;
+  --cs-act-sh: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px #2a2b33;
+  --cs-acc: #7f8dff;
+  --cs-acc-soft: rgba(127, 141, 255, 0.16);
+  --cs-tt: #f4f4f6;
+  --cs-tt-fg: #0f1014;
+  --cs-pop: #17181d;
+  --cs-pop-sh: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px #2a2b33;
+  --cs-tree: #31323d;
+  --cs-glow: #b9c0ff;
+}
+
+/* resets are wrapped in :where() so they never out-specify component classes */
+:where(.cs-root) :where(*, *::before, *::after) { box-sizing: border-box; }
+:where(.cs-root) :where(button, input) { font: inherit; color: inherit; }
+:where(.cs-root) :where(a) { color: inherit; text-decoration: none; }
+:where(.cs-root) :where(h6, hr) { margin: 0; }
+/* no transitions on the very first paint, so a saved collapsed state doesn't animate in */
+.cs-root:not(.cs-ready),
+.cs-root:not(.cs-ready) * { transition: none !important; }
+
+.cs-root svg.cs-i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- sidebar ---------- */
+.cs-sb{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:var(--cs-sb);border-right:1px solid var(--cs-line);transition:background .3s,transform .4s var(--cs-out)}
+.cs-sb-head{display:flex;align-items:center;height:64px;padding:0 12px;flex:none}
+.cs-ws{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 6px;border:0;border-radius:10px;background:none;cursor:pointer;text-align:left;transition:background .2s}
+.cs-ws:hover{background:var(--cs-hov)}
+.cs-logo{display:grid;place-items:center;flex:none;width:32px;height:32px;color:var(--cs-fg);transition:transform .5s var(--cs-spring)}
+.cs-logo .cs-mark{display:block;width:32px;height:32px}
+.cs-logo .cs-mark svg{display:block;width:100%;height:100%;overflow:visible}
+.cs-logo .cs-mark path{stroke-width:2.4}
+.cs-ws:hover .cs-logo{transform:rotate(-8deg) scale(1.06)}
+.cs-ws .cs-two{display:grid;line-height:1.25;min-width:0}
+.cs-ws b{font-weight:600;font-size:21px;letter-spacing:-.02em}.cs-ws small{font-size:12px;color:var(--cs-soft)}
+/* shared fade for anything that hides when collapsed */
+.cs-lbl{white-space:nowrap;overflow:hidden;transition:opacity .22s var(--cs-ease),transform .4s var(--cs-out)}
+.cs-root[data-collapsed="true"] .cs-fade{opacity:0;transform:translateX(-8px);pointer-events:none}
+.cs-fade{transition:opacity .22s var(--cs-ease) .06s,transform .4s var(--cs-out)}
+.cs-root[data-collapsed="true"] .cs-fade{transition-delay:0s}
+.cs-edge{position:absolute;top:22px;right:-13px;z-index:5;display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--cs-line);border-radius:50%;background:var(--cs-bg);color:var(--cs-mute);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .4s var(--cs-spring),color .2s,border-color .2s,background .3s}
+.cs-edge:hover{color:var(--cs-fg);border-color:var(--cs-soft);transform:scale(1.1)}
+.cs-edge:active{transform:scale(.92)}
+.cs-edge .cs-i{width:14px;height:14px;transition:transform .45s var(--cs-out)}
+.cs-root[data-collapsed="true"] .cs-edge .cs-i{transform:rotate(180deg)}
+.cs-search{margin:0 12px 8px;display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border:1px solid var(--cs-line);border-radius:10px;background:var(--cs-bg);color:var(--cs-soft);cursor:text;transition:border-color .2s,box-shadow .2s,background .3s}
+.cs-search:hover{border-color:var(--cs-act-bd)}
+.cs-search:focus-within{border-color:var(--cs-acc);box-shadow:0 0 0 3px var(--cs-acc-soft)}
+.cs-search input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--cs-fg)}
+.cs-search input::placeholder{color:var(--cs-soft)}
+.cs-kbd{font-size:11px;font-weight:500;font-family:inherit;padding:2px 6px;border-radius:5px;border:1px solid var(--cs-line);color:var(--cs-soft);background:var(--cs-sb)}
+.cs-root[data-collapsed="true"] .cs-search{cursor:pointer}
+.cs-nav{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 12px 12px;scrollbar-width:thin}
+.cs-glabel{display:block;height:28px;line-height:28px;padding:0 12px;margin-top:10px;font-size:11.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--cs-soft)}
+.cs-glabel:first-child{margin-top:0}
+.cs-root[data-collapsed="true"] .cs-glabel{height:1px;margin:14px 14px 10px;padding:0;background:var(--cs-line);font-size:0;overflow:hidden}
+.cs-root[data-collapsed="true"] .cs-glabel:first-child{display:none}
+.cs-glabel{transition:height .3s var(--cs-out),margin .3s var(--cs-out),background .3s}
+.cs-it{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:100%;height:36px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--cs-mute);cursor:pointer;text-align:left;transition:color .2s}
+.cs-it:hover{color:var(--cs-fg)}
+.cs-it,.cs-si{overflow:hidden}
+.cs-rip{position:absolute;z-index:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--cs-acc);opacity:.28;pointer-events:none;animation:cs-rip .6s var(--cs-out) forwards}
+@keyframes cs-rip{to{transform:scale(34);opacity:0}}
+.cs-it.cs-on{color:var(--cs-fg);font-weight:500}
+.cs-it.cs-on .cs-icon{color:var(--cs-acc)}
+.cs-icon{display:grid;place-items:center;flex:none;width:20px;height:20px;color:var(--cs-strong);transition:transform .4s var(--cs-spring),color .2s,filter .25s}
+.cs-icon>svg{display:block;width:20px;height:20px;stroke-width:1.8}
+.cs-d{fill:currentColor;stroke:none;opacity:var(--cs-dop,.18)}
+.cs-it{--cs-dop:.18}.cs-it:hover{--cs-dop:.3}.cs-it.cs-on{--cs-dop:.34}
+.cs-it:hover .cs-icon{transform:translateY(-1px) scale(1.14)}
+.cs-it.cs-on .cs-icon{filter:drop-shadow(0 2px 5px var(--cs-acc-soft))}
+.cs-it:focus-visible,.cs-si:focus-visible,.cs-edge:focus-visible,.cs-ws:focus-visible,.cs-me:focus-visible{outline:2px solid var(--cs-acc);outline-offset:2px}
+.cs-chev{margin-left:auto;width:14px!important;height:14px!important;color:var(--cs-soft);transition:transform .35s var(--cs-out),opacity .2s!important}
+.cs-grp.cs-open .cs-chev{transform:rotate(180deg)}
+.cs-bdg{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--cs-acc);color:#fff;font-size:11.5px;font-weight:600;display:grid;place-items:center;transition:all .3s var(--cs-out)}
+.cs-root[data-collapsed="true"] .cs-bdg{position:absolute;top:7px;left:27px;min-width:9px;width:9px;height:9px;padding:0;font-size:0;box-shadow:0 0 0 2px var(--cs-sb);animation:cs-pulse 2.4s ease-out infinite}
+.cs-root[data-collapsed="true"] .cs-chev{opacity:0}
+@keyframes cs-pulse{0%{box-shadow:0 0 0 2px var(--cs-sb),0 0 0 2px var(--cs-acc-soft)}70%{box-shadow:0 0 0 2px var(--cs-sb),0 0 0 8px transparent}100%{box-shadow:0 0 0 2px var(--cs-sb),0 0 0 8px transparent}}
+.cs-sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--cs-out)}
+.cs-grp.cs-open+.cs-sub{grid-template-rows:1fr}
+.cs-root[data-collapsed="true"] .cs-sub{display:none}
+.cs-sub-in{overflow:hidden;position:relative;margin-left:9px;padding-left:12px}
+.cs-tree{position:absolute;left:12px;top:0;width:24px;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.cs-tree path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cs-tree .cs-base{stroke:var(--cs-tree);stroke-width:1.5}
+.cs-tree .cs-lit{stroke:var(--cs-acc);stroke-width:1.7;opacity:0;transition:opacity .3s;filter:drop-shadow(0 0 3px var(--cs-acc-soft))}
+.cs-tree .cs-lit.cs-on{opacity:1}
+.cs-tree .cs-comet{stroke:var(--cs-glow);stroke-width:2.6;opacity:0;filter:drop-shadow(0 0 4px var(--cs-acc)) drop-shadow(0 0 9px var(--cs-acc))}
+.cs-si{position:relative;z-index:1;display:flex;align-items:center;height:32px;margin-left:12px;padding:0 12px;border-radius:8px;color:var(--cs-mute);transition:color .2s,transform .3s var(--cs-out)}
+.cs-si:hover{color:var(--cs-fg);transform:translateX(2px)}
+.cs-si.cs-on{color:var(--cs-fg);font-weight:500}
+.cs-si.cs-arrive{animation:cs-arrive .9s var(--cs-ease)}
+@keyframes cs-arrive{30%{color:var(--cs-acc);transform:translateX(3px)}100%{}}
+.cs-grp.cs-spark>.cs-icon{animation:cs-spark .6s var(--cs-out)}
+@keyframes cs-spark{40%{transform:scale(1.28);filter:drop-shadow(0 0 6px var(--cs-acc))}}
+.cs-sub-in{padding-top:0;padding-bottom:0}
+.cs-si:first-child{margin-top:2px}.cs-si:last-child{margin-bottom:2px}
+.cs-sub-in>.cs-si{z-index:1}
+.cs-nores{display:none;padding:14px 12px;color:var(--cs-soft);font-size:13px}
+.cs-nav.cs-empty .cs-nores{display:block}
+/* floating pills inside nav: hover follows the pointer, active glides between items */
+.cs-hov,.cs-ind{position:absolute;left:12px;right:12px;top:0;height:36px;border-radius:8px;pointer-events:none;will-change:transform}
+.cs-hov{z-index:0;background:var(--cs-hov);opacity:0;transition:transform .25s var(--cs-out),height .25s var(--cs-out),left .25s var(--cs-out),width .25s var(--cs-out),opacity .2s}
+.cs-hov.cs-show{opacity:1}
+.cs-hov.cs-snap{transition:opacity .2s}
+.cs-ind{z-index:0;background:var(--cs-act);box-shadow:var(--cs-act-sh);transition:transform .45s var(--cs-out),height .45s var(--cs-out),left .45s var(--cs-out),width .45s var(--cs-out),background .3s}
+.cs-ind.cs-snap{transition:none}
+.cs-sb-foot{flex:none;padding:12px;border-top:1px solid var(--cs-line);position:relative}
+.cs-me{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 8px;border:0;border-radius:10px;background:none;cursor:pointer;text-align:left;transition:background .2s}
+.cs-me:hover,.cs-me[aria-expanded=true]{background:var(--cs-hov)}
+.cs-av{position:relative;display:grid;place-items:center;flex:none;width:28px;height:28px;margin:0 2px;border-radius:50%;background:linear-gradient(135deg,#d9894a,#8a4a2a);color:#fff;font-size:11px;font-weight:600}
+.cs-av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#3fb56b;box-shadow:0 0 0 2px var(--cs-sb)}
+.cs-me .cs-two{display:grid;line-height:1.3;min-width:0}
+.cs-me b{font-weight:500;font-size:13.5px}.cs-me small{font-size:12px;color:var(--cs-soft)}
+.cs-me .cs-i{margin-left:auto;width:15px;height:15px;color:var(--cs-soft)}
+.cs-menu{position:absolute;left:12px;right:12px;bottom:calc(100% - 4px);padding:6px;border-radius:12px;background:var(--cs-pop);box-shadow:var(--cs-pop-sh);opacity:0;transform:translateY(8px) scale(.97);transform-origin:bottom left;pointer-events:none;transition:opacity .2s,transform .3s var(--cs-out);z-index:20;min-width:200px}
+.cs-menu.cs-open{opacity:1;transform:none;pointer-events:auto}
+.cs-root[data-collapsed="true"] .cs-menu{left:calc(100% - 6px);right:auto;bottom:12px;transform-origin:bottom left}
+.cs-menu button{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 10px;border:0;border-radius:7px;background:none;cursor:pointer;color:var(--cs-strong);text-align:left}
+.cs-menu button:hover{background:var(--cs-hov)}
+.cs-menu hr{border:0;height:1px;background:var(--cs-line);margin:6px 2px}
+.cs-menu .cs-i{width:16px;height:16px;color:var(--cs-mute)}
+/* floating tooltip + group flyout (live outside the sidebar so nothing clips them) */
+.cs-tt,.cs-fly{position:fixed;z-index:60;pointer-events:none;opacity:0;transform:translateX(-4px) scale(.97);transform-origin:left center;transition:opacity .16s,transform .25s var(--cs-out)}
+.cs-tt{padding:6px 10px;border-radius:7px;background:var(--cs-tt);color:var(--cs-tt-fg);font-size:12.5px;font-weight:500;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.cs-tt.cs-show,.cs-fly.cs-show{opacity:1;transform:none}
+.cs-fly{min-width:184px;padding:6px;border-radius:12px;background:var(--cs-pop);box-shadow:var(--cs-pop-sh)}
+.cs-fly.cs-show{pointer-events:auto}
+.cs-fly h6{margin:0;padding:6px 10px 6px;font-size:11.5px;font-weight:500;font-family:inherit;letter-spacing:.04em;text-transform:uppercase;color:var(--cs-soft)}
+.cs-fly a{display:flex;align-items:center;height:32px;padding:0 10px;border-radius:7px;color:var(--cs-mute);transition:background .15s,color .15s}
+.cs-fly a:hover{background:var(--cs-hov);color:var(--cs-fg)}
+.cs-fly a.cs-on{color:var(--cs-fg);font-weight:500}
+.cs-scrim{position:fixed;inset:0;z-index:25;background:rgba(8,8,12,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+
+@media (max-width: 767px) {
+  .cs-root { width: 0; --cs-w: 280px; }
+  .cs-sb { position: fixed; left: 0; top: 0; z-index: 30; width: 280px; transform: translateX(-102%); box-shadow: 0 0 40px rgba(0, 0, 0, 0.25); }
+  .cs-root[data-mobile="true"] .cs-sb { transform: none; }
+  .cs-root[data-mobile="true"] .cs-scrim { opacity: 1; pointer-events: auto; }
+  .cs-edge { display: none; }
+  /* the drawer always shows labels */
+  .cs-root[data-collapsed="true"] .cs-fade { opacity: 1; transform: none; pointer-events: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-root *, .cs-root *::before, .cs-root *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}
