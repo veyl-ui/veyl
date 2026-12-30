@@ -18,6 +18,7 @@ import { LoginPageDemo } from "./login-page-demo";
 import SignUpPageDemo from "./sign-up-page-demo";
 import ContactPageDemo from "./contact-page-demo";
 import StatsSectionDemo from "./stats-section-demo";
+import CollapsibleSidebarDemo from "./collapsible-sidebar-demo";
 
 /** One live demo per component slug. A new component needs an entry here. */
 export const demos: Record<string, ReactNode> = {
@@ -40,4 +41,5 @@ export const demos: Record<string, ReactNode> = {
   "sign-up-page": <SignUpPageDemo />,
   "contact-page": <ContactPageDemo />,
   "stats-section": <StatsSectionDemo />,
+  "collapsible-sidebar": <CollapsibleSidebarDemo />,
 };

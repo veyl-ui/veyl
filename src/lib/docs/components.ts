@@ -1647,6 +1647,112 @@ export default function Page() {
       "With reduced motion on, the animations and the shimmer are switched off and everything appears at once.",
     ],
   },
+  /* ---------------------------------------------------------------- */
+  {
+    slug: "collapsible-sidebar",
+    title: "Collapsible Sidebar",
+    description:
+      "A sidebar that collapses to an icon rail. Curved lines lead to sub-items and a glow runs down the line when you pick one. Soft sounds play on hover and click.",
+    kind: "Block",
+    previewHeight: 720,
+    centered: false,
+    files: [
+      "collapsible-sidebar.tsx",
+      "sidebar-data.tsx",
+      "sidebar-sounds.ts",
+      "collapsible-sidebar.css",
+      "index.ts",
+    ],
+    dependencies: ["clsx", "tailwind-merge"],
+    setup: [],
+    usage: `import * as React from "react"
+import Link from "next/link"
+import { CollapsibleSidebar } from "@/components/veyl/collapsible-sidebar"
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex h-svh">
+      <CollapsibleSidebar
+        linkComponent={Link}
+        user={{ name: "Sahil", email: "sahil@example.com" }}
+        menu={[
+          { label: "Profile" },
+          { label: "Sign out", onSelect: () => console.log("bye") },
+        ]}
+        onNavigate={(key) => console.log(key)}
+      />
+      <main className="flex-1 overflow-auto">{children}</main>
+    </div>
+  )
+}`,
+    props: [
+      {
+        title: "CollapsibleSidebar",
+        rows: [
+          { name: "groups", type: "SidebarGroup[]", default: "demo menu", description: "The menu. Each group has an optional label and a list of items." },
+          { name: "brand", type: "SidebarBrand", default: '{ name: "Halo" }', description: "Name, optional logo (any SVG) and optional href." },
+          { name: "user", type: "SidebarUser", description: "The row at the bottom. Leave it out to hide the row." },
+          { name: "menu", type: "SidebarMenuItem[]", default: "[]", description: "Entries in the menu that opens from the user row." },
+          { name: "search", type: "boolean", default: "true", description: "Shows the search field. It filters items and sub-items live." },
+          { name: "searchPlaceholder", type: "string", default: '"Search"', description: "Placeholder of the search field." },
+          { name: "activeKey", type: "string", description: "Controlled active item or sub-item key." },
+          { name: "defaultActiveKey", type: "string", default: "first item", description: "Starting active key when uncontrolled." },
+          { name: "onNavigate", type: "(key: string) => void", description: "Called when an item or sub-item is chosen." },
+          { name: "collapsed", type: "boolean", description: "Controlled collapsed state." },
+          { name: "defaultCollapsed", type: "boolean", default: "false", description: "Starting state when uncontrolled." },
+          { name: "onCollapsedChange", type: "(collapsed: boolean) => void", description: "Called when the sidebar collapses or expands." },
+          { name: "mobileOpen", type: "boolean", description: "Small screens only: whether the drawer is open." },
+          { name: "onMobileOpenChange", type: "(open: boolean) => void", description: "Called when the drawer opens or closes." },
+          { name: "sounds", type: "boolean", default: "true", description: "Soft sounds on hover and click. Browsers need one click on the page first." },
+          { name: "shortcuts", type: "boolean", default: "true", description: "⌘B / Ctrl+B toggles the sidebar. ⌘K / Ctrl+K focuses search." },
+          { name: "storageKey", type: "string | null", default: '"veyl-sidebar"', description: "localStorage key that remembers the collapsed state. Pass null to turn it off." },
+          { name: "linkComponent", type: "React.ElementType", default: '"a"', description: "Your router's link, for example next/link." },
+          { name: "theme", type: '"light" | "dark"', description: "Force a theme. By default it follows a .dark class on an ancestor." },
+          { name: "className", type: "string", description: "Extra classes on the root element." },
+        ],
+      },
+      {
+        title: "SidebarGroup / SidebarItem / SidebarChild",
+        rows: [
+          { name: "group.label", type: "string", description: "Small heading above the group. In the collapsed rail it becomes a thin divider." },
+          { name: "item.key", type: "string", description: "Unique key. Used for activeKey and onNavigate." },
+          { name: "item.label", type: "string", description: "Text of the item. It is also the tooltip in the collapsed rail." },
+          { name: "item.icon", type: "ReactNode", description: "A 20px SVG. Any icon works." },
+          { name: "item.badge", type: "number | string", description: "Shown on the right. In the collapsed rail it becomes a pulsing dot." },
+          { name: "item.href", type: "string", description: "Real link. Without it the click only changes the active item." },
+          { name: "item.children", type: "SidebarChild[]", description: "Sub-items. The item then opens and closes instead of navigating." },
+          { name: "child.key / label / href", type: "string", description: "Same as an item. Choosing a child runs the glow." },
+        ],
+      },
+      {
+        title: "SidebarUser / SidebarBrand / SidebarMenuItem",
+        rows: [
+          { name: "user.name / email", type: "string", description: "Shown in the bottom row." },
+          { name: "user.avatar", type: "string", description: "Image URL. Falls back to initials." },
+          { name: "user.initials", type: "string", description: "Override the initials taken from the name." },
+          { name: "brand.logo", type: "ReactNode", default: "Halo mark", description: "Any SVG. It uses currentColor, so it follows the theme." },
+          { name: "menu.label / icon", type: "string / ReactNode", description: "Text and optional icon of a menu entry." },
+          { name: "menu.onSelect", type: "() => void", description: "Called when the entry is clicked." },
+        ],
+      },
+    ],
+    requirements: [
+      { need: "clsx and tailwind-merge", detail: "Installed for you by the registry. The component only uses the cn helper." },
+      { need: "A cn helper at @/lib/utils", detail: "It comes from the utils registry dependency." },
+      { need: "A parent with a height", detail: "The sidebar fills the height of its parent, so put it in a flex row inside something like h-svh." },
+      { need: "Modern browsers", detail: "Uses the inert attribute, CSS grid row transitions and the Web Animations API. All current browsers support them." },
+      { need: "Style names", detail: "All classes start with cs- and all variables with --cs-, so nothing clashes with your own CSS." },
+    ],
+    notes: [
+      'The file starts with "use client". It needs the browser for state, sounds and animation.',
+      "Sounds are made with the Web Audio API, so there are no audio files. Browsers only allow audio after a click or key press, so the first hover is silent. Pass sounds={false} to turn them off.",
+      "Pass linkComponent={Link} from next/link so navigation uses your router. Give items a real href for that.",
+      "On screens under 768px the sidebar becomes a drawer. Open it yourself with mobileOpen and onMobileOpenChange, for example from a menu button in your header.",
+      "The collapsed state is remembered in localStorage. Use storageKey to rename it, or pass null to turn it off.",
+      "Colors are CSS variables on .cs-root. Change --cs-acc to recolor the accent, the glow and the badge. Dark mode follows a .dark class on any ancestor.",
+      "To use other icons, pass any 20px SVG as item.icon. Two-tone icons add a path with class cs-d for the soft fill.",
+    ],
+  },
 ];
 
 export function getDoc(slug: string) {
