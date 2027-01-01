@@ -758,6 +758,41 @@
           "target": "@components/veyl/collapsible-sidebar/index.ts"
         }
       ]
+    },
+    {
+      "name": "dynamic-island",
+      "type": "registry:block",
+      "title": "Dynamic Island",
+      "description": "An iPhone with a Dynamic Island that morphs between five states and plays real music, with a waveform, scrubbing and interface sounds.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "src/registry/veyl/dynamic-island/dynamic-island.tsx",
+          "type": "registry:component",
+          "target": "@components/veyl/dynamic-island/dynamic-island.tsx"
+        },
+        {
+          "path": "src/registry/veyl/dynamic-island/island-sounds.ts",
+          "type": "registry:component",
+          "target": "@components/veyl/dynamic-island/island-sounds.ts"
+        },
+        {
+          "path": "src/registry/veyl/dynamic-island/dynamic-island.css",
+          "type": "registry:component",
+          "target": "@components/veyl/dynamic-island/dynamic-island.css"
+        },
+        {
+          "path": "src/registry/veyl/dynamic-island/index.ts",
+          "type": "registry:component",
+          "target": "@components/veyl/dynamic-island/index.ts"
+        }
+      ]
     }
   ]
 }

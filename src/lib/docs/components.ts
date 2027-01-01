@@ -1753,6 +1753,86 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       "To use other icons, pass any 20px SVG as item.icon. Two-tone icons add a path with class cs-d for the soft fill.",
     ],
   },
+  /* ---------------------------------------------------------------- */
+  {
+    slug: "dynamic-island",
+    title: "Dynamic Island",
+    description:
+      "An iPhone with a Dynamic Island that morphs between five states and plays your music. It has a real waveform, hold-to-scrub buttons and soft interface sounds.",
+    kind: "Block",
+    previewHeight: 620,
+    centered: true,
+    files: [
+      "dynamic-island.tsx",
+      "island-sounds.ts",
+      "dynamic-island.css",
+      "index.ts",
+    ],
+    dependencies: ["clsx", "tailwind-merge"],
+    setup: [],
+    usage: `import { DynamicIsland } from "@/components/veyl/dynamic-island"
+
+// Put your audio files in public/music/ and point src at them.
+const tracks = [
+  { title: "Shape of You", artist: "Ed Sheeran", src: "/music/shape-of-you.mp3" },
+  { title: "Baby", artist: "Justin Bieber", src: "/music/baby.mp3" },
+]
+
+export default function Page() {
+  return (
+    <div className="mx-auto w-full max-w-[520px]">
+      <DynamicIsland tracks={tracks} />
+    </div>
+  )
+}`,
+    props: [
+      {
+        title: "DynamicIsland",
+        rows: [
+          { name: "tracks", type: "IslandTrack[]", default: "[]", description: "The playlist. Each track needs a title and a src." },
+          { name: "state", type: '"idle" | "compact" | "live" | "medium" | "large"', description: "Controlled state of the island." },
+          { name: "defaultState", type: "IslandState", default: '"compact"', description: "Starting state when uncontrolled." },
+          { name: "onStateChange", type: "(state: IslandState) => void", description: "Called when the island changes state." },
+          { name: "demo", type: "boolean", default: "false", description: "Loops through every state on its own until someone touches the island." },
+          { name: "sounds", type: "boolean", default: "true", description: "Interface sounds when the island changes and when you press controls. The music is not affected." },
+          { name: "scale", type: '"fit" | number', default: '"fit"', description: "Fit the phone to its container, or set a fixed scale." },
+          { name: "view", type: '"top" | "full"', default: '"top"', description: "Crop to the top of the phone, or show the whole device." },
+          { name: "wallpaper", type: "string", description: "Any CSS background for the phone screen." },
+          { name: "statusTime", type: "string", default: '"9:41"', description: "The time in the status bar." },
+          { name: "children", type: "ReactNode", description: "Content drawn on the screen, under the island." },
+          { name: "onTrackChange", type: "(index: number, track: IslandTrack) => void", description: "Called when the track changes." },
+          { name: "onPlayingChange", type: "(playing: boolean) => void", description: "Called when music starts or stops." },
+          { name: "className", type: "string", description: "Extra classes on the root element." },
+        ],
+      },
+      {
+        title: "IslandTrack",
+        rows: [
+          { name: "title", type: "string", description: "Song name." },
+          { name: "artist", type: "string", description: "Shown under the title in the medium and large states." },
+          { name: "src", type: "string", description: 'URL of the audio file, for example "/music/song.mp3".' },
+          { name: "cover", type: "string", description: "Cover image URL. Without it the artwork is a gradient." },
+          { name: "colors", type: "[string, string]", description: "The two colors of the gradient artwork." },
+          { name: "accent", type: "string", description: "Color of the equalizer and the played part of the waveform." },
+        ],
+      },
+    ],
+    requirements: [
+      { need: "clsx and tailwind-merge", detail: "Installed for you by the registry. The component only uses the cn helper." },
+      { need: "A cn helper at @/lib/utils", detail: "It comes from the utils registry dependency." },
+      { need: "Your own audio files", detail: "Put mp3 files in public/music/ and use paths like /music/song.mp3 as src. No audio ships with the component." },
+      { need: "Style names", detail: "All classes start with di- and all variables with --di-, so nothing clashes with your own CSS." },
+    ],
+    notes: [
+      'The file starts with "use client". It needs the browser for audio, state and animation.',
+      "Browsers only allow sound after a click or key press, so the interface sounds start after the first interaction. The music starts when the visitor presses play.",
+      "Click the island to step through its states. Click outside it to fold the big card back to compact.",
+      "In the large state: hold the previous or next button to scrub, click the waveform to seek, press Space to play or pause, use the arrow keys to seek 5 seconds, and Shift with the arrow keys to change track.",
+      "The waveform is read from the audio file. Files over about 9 MB, or from a host that blocks cross-origin requests, get a generic wave instead.",
+      "Only use music you are allowed to share. Add public/music/ to .gitignore if the songs shouldn't go into your repo.",
+      "Use the children prop to put your own content on the phone screen, and wallpaper to change the background.",
+    ],
+  },
 ];
 
 export function getDoc(slug: string) {
